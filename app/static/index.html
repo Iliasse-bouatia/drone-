@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PotetVision — ANEF · DRANEF de l'Oriental</title>
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" type="image/png" href="/static/img/anef_mark.png">
+</head>
+<body>
+
+<!-- ============================================================ authentification -->
+<div id="login" class="auth">
+  <section class="auth-hero">
+    <svg class="auth-pattern" aria-hidden="true"><defs>
+      <pattern id="rows" width="46" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+        <ellipse cx="12" cy="14" rx="7" ry="5.5" fill="rgba(255,255,255,.07)"/>
+        <path d="M5 18 Q12 23 19 18" stroke="rgba(214,170,92,.22)" stroke-width="1.6" fill="none"/>
+        <ellipse cx="35" cy="34" rx="7" ry="5.5" fill="rgba(255,255,255,.05)"/>
+      </pattern></defs><rect width="100%" height="100%" fill="url(#rows)"/></svg>
+    <div class="auth-hero-top">
+      <div class="auth-chip">Agence Nationale des Eaux et Forêts</div>
+    </div>
+    <div class="auth-hero-body">
+      <h1>Détection et comptage des potets par intelligence artificielle</h1>
+      <p>Traitement des orthophotographies de drone pour le suivi des chantiers de reboisement de la Direction Régionale de l'Oriental.</p>
+      <ul class="auth-features">
+        <li><span>01</span><div><b>Détection automatique</b>Localisation, contour et comptage de chaque potet, par parcelle.</div></li>
+        <li><span>02</span><div><b>Contrôle qualité</b>Validation, correction et historique complet des modifications.</div></li>
+        <li><span>03</span><div><b>Exports SIG</b>Shapefile, GeoJSON, KML et CSV, lisibles dans QGIS et ArcGIS.</div></li>
+      </ul>
+    </div>
+    <div class="auth-hero-foot" id="authRef">Licence institutionnelle — DRANEF de l'Oriental</div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-box">
+      <img src="/static/img/anef_logo.png" alt="Agence Nationale des Eaux et Forêts" class="auth-logo">
+      <div class="auth-app">PotetVision <small>Direction Régionale de l'Oriental</small></div>
+
+      <!-- connexion -->
+      <form id="loginForm" class="auth-form" novalidate>
+        <h2>Connexion</h2>
+        <p class="auth-sub">Accès réservé aux comptes nominatifs de la licence.</p>
+        <div class="alert hidden" id="lerr" role="alert"></div>
+        <label class="fl" for="lu">Identifiant</label>
+        <div class="input-ico">
+          <svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
+          <input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex. agent1" required>
+        </div>
+        <label class="fl" for="lp">Mot de passe</label>
+        <div class="input-ico">
+          <svg viewBox="0 0 24 24"><path d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9h-2ZM9 7a3 3 0 0 1 6 0v2H9V7Zm4 10.7V19h-2v-1.3a2 2 0 1 1 2 0Z"/></svg>
+          <input id="lp" type="password" autocomplete="current-password" placeholder="••••••••••" required>
+          <button type="button" class="eye" data-eye="lp" aria-label="Afficher le mot de passe">
+            <svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z"/></svg></button>
+        </div>
+        <div class="caps hidden" id="caps">⇪ Verrouillage majuscule activé</div>
+        <div class="auth-row">
+          <label class="check"><input type="checkbox" id="remember"> Mémoriser l'identifiant</label>
+          <a href="#" id="forgot">Mot de passe oublié ?</a>
+        </div>
+        <button class="btn auth-btn" type="submit" id="lbtn"><span>Se connecter</span><i class="spin hidden"></i></button>
+      </form>
+
+      <!-- changement de mot de passe obligatoire -->
+      <form id="pwForm" class="auth-form hidden" novalidate>
+        <h2>Choisissez votre mot de passe</h2>
+        <p class="auth-sub">Première connexion ou mot de passe réinitialisé : définissez un mot de passe personnel.</p>
+        <div class="alert hidden" id="pwerr" role="alert"></div>
+        <label class="fl" for="pwo">Mot de passe actuel (provisoire)</label>
+        <div class="input-ico"><svg viewBox="0 0 24 24"><path d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9h-2ZM9 7a3 3 0 0 1 6 0v2H9V7Z"/></svg>
+          <input id="pwo" type="password" autocomplete="current-password"></div>
+        <label class="fl" for="pwn">Nouveau mot de passe</label>
+        <div class="input-ico"><svg viewBox="0 0 24 24"><path d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9h-2ZM9 7a3 3 0 0 1 6 0v2H9V7Z"/></svg>
+          <input id="pwn" type="password" autocomplete="new-password">
+          <button type="button" class="eye" data-eye="pwn" aria-label="Afficher"><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z"/></svg></button></div>
+        <div class="pwmeter"><i id="pwbar"></i></div>
+        <ul class="pwrules" id="pwrules"></ul>
+        <label class="fl" for="pwc">Confirmation</label>
+        <div class="input-ico"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+          <input id="pwc" type="password" autocomplete="new-password"></div>
+        <button class="btn auth-btn" type="submit"><span>Enregistrer et continuer</span></button>
+        <a href="#" class="auth-back" id="pwCancel">← Se déconnecter</a>
+      </form>
+
+      <div class="auth-foot">
+        <div>Assistance : <span id="supMail">—</span> · <span id="supTel">—</span><br>Jours ouvrables, 9 h – 17 h (heure du Maroc)</div>
+        <div class="auth-secure"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg>Connexion chiffrée · accès journalisés</div>
+        <div class="auth-ver" id="appVer"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================================================ application -->
+<div id="app" class="hidden">
+  <header>
+    <div class="brand"><img src="/static/img/anef_mark.png" alt="ANEF" class="brand-logo">
+      <div class="brand-txt">PotetVision<small>ANEF · DRANEF de l'Oriental</small></div></div>
+    <div id="phaseBanner" class="phase hidden"></div>
+    <div class="credit-pill" title="Solde du crédit surfacique de la licence">
+      <span class="muted">Solde</span><b id="hSolde">–</b><span class="muted">/ <span id="hCredit">–</span> ha</span>
+      <div class="bar"><i id="hBar" style="width:0"></i></div>
+    </div>
+    <div class="user-chip"><div class="avatar" id="hAvatar">A</div>
+      <div class="user-txt"><span id="hUser"></span><small id="hRole"></small></div>
+      <a class="btn ghost small" id="logout">Déconnexion</a></div>
+  </header>
+  <nav id="nav">
+    <div class="nav-h">Exploitation</div>
+    <a data-route="dashboard">Tableau de bord</a>
+    <a data-route="projects">Projets</a>
+    <a data-route="license">Licence & crédit</a>
+    <a data-route="model">Modèle IA</a>
+    <div class="nav-h">Administration</div>
+    <a data-route="users">Comptes & sécurité</a>
+    <a data-route="support">Assistance (SAV)</a>
+    <a data-route="data">Données & confidentialité</a>
+    <div class="nav-h">Ressources</div>
+    <a data-route="help">Aide & documentation</a>
+    <a data-route="api">API</a>
+    <div class="foot"><img src="/static/img/anef_logo.png" alt="ANEF"><span id="navVer">PotetVision</span></div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<script src="/static/vendor/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
